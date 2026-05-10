@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agentic AI Self-Learning Program</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=Fraunces:ital,wght@0,300;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1a1a28;
+    --border: #2a2a40;
+    --accent: #6c63ff;
+    --accent2: #00d4aa;
+    --accent3: #ff6b6b;
+    --text: #e8e8f0;
+    --muted: #6b6b8a;
+    --gold: #ffd166;
+  }
+
+- { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+background: var(–bg);
+color: var(–text);
+font-family: ‘DM Mono’, monospace;
+min-height: 100vh;
+overflow-x: hidden;
+}
+
+/* Animated background */
+body::before {
+content: ‘’;
+position: fixed;
+inset: 0;
+background:
+radial-gradient(ellipse 80% 50% at 20% 10%, rgba(108,99,255,0.08) 0%, transparent 60%),
+radial-gradient(ellipse 60% 40% at 80% 80%, rgba(0,212,170,0.06) 0%, transparent 60%);
+pointer-events: none;
+z-index: 0;
+}
+
+.container { max-width: 1100px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
+
+/* HEADER */
+header {
+padding: 48px 0 32px;
+border-bottom: 1px solid var(–border);
+}
+
+.badge {
+display: inline-flex; align-items: center; gap: 8px;
+background: rgba(108,99,255,0.12);
+border: 1px solid rgba(108,99,255,0.3);
+color: var(–accent);
+font-size: 11px; font-weight: 500;
+padding: 6px 14px; border-radius: 100px;
+letter-spacing: 0.08em; text-transform: uppercase;
+margin-bottom: 20px;
+}
+.badge::before { content: ‘●’; font-size: 8px; animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+h1 {
+font-family: ‘Syne’, sans-serif;
+font-size: clamp(32px, 5vw, 56px);
+font-weight: 800;
+line-height: 1.05;
+letter-spacing: -0.02em;
+margin-bottom: 16px;
+}
+h1 span { color: var(–accent2); }
+h1 em { font-style: italic; font-family: ‘Fraunces’, serif; color: var(–gold); }
+
+.subtitle {
+font-size: 14px; color: var(–muted); line-height: 1.7; max-width: 600px;
+margin-bottom: 32px;
+}
+
+.meta-row {
+display: flex; gap: 24px; flex-wrap: wrap;
+}
+.meta-item {
+display: flex; align-items: center; gap: 8px;
+font-size: 12px; color: var(–muted);
+}
+.meta-item strong { color: var(–text); font-weight: 500; }
+.meta-icon { font-size: 16px; }
+
+/* PROGRESS BAR */
+.progress-section {
+background: var(–surface); border: 1px solid var(–border);
+border-radius: 16px; padding: 24px 28px; margin: 32px 0;
+}
+.progress-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.progress-label { font-family: ‘Syne’, sans-serif; font-size: 14px; font-weight: 600; }
+.progress-pct { font-size: 12px; color: var(–accent2); font-weight: 500; }
+.progress-bar { height: 6px; background: var(–border); border-radius: 100px; overflow: hidden; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, var(–accent), var(–accent2)); border-radius: 100px; transition: width 0.6s ease; }
+.module-dots { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+.dot {
+width: 28px; height: 28px; border-radius: 50%;
+border: 2px solid var(–border);
+display: flex; align-items: center; justify-content: center;
+font-size: 10px; font-weight: 600; cursor: pointer;
+transition: all 0.2s;
+}
+.dot.done { background: var(–accent); border-color: var(–accent); color: white; }
+.dot.active { border-color: var(–accent2); color: var(–accent2); }
+.dot:hover { transform: scale(1.1); }
+
+/* TABS */
+.tabs { display: flex; gap: 4px; margin: 28px 0 0; border-bottom: 1px solid var(–border); }
+.tab {
+padding: 10px 20px; font-size: 12px; font-weight: 500; cursor: pointer;
+border: none; background: none; color: var(–muted);
+border-bottom: 2px solid transparent; margin-bottom: -1px;
+transition: all 0.2s; letter-spacing: 0.05em; text-transform: uppercase;
+}
+.tab.active { color: var(–accent2); border-bottom-color: var(–accent2); }
+.tab:hover:not(.active) { color: var(–text); }
+
+.tab-content { display: none; padding: 28px 0; }
+.tab-content.active { display: block; }
+
+/* MODULES */
+.module-grid { display: flex; flex-direction: column; gap: 16px; }
+
+.module-card {
+background: var(–surface);
+border: 1px solid var(–border);
+border-radius: 16px; padding: 24px 28px;
+cursor: pointer; transition: all 0.25s;
+position: relative; overflow: hidden;
+}
+.module-card::before {
+content: ‘’;
+position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+background: var(–accent); border-radius: 0 2px 2px 0;
+transform: scaleY(0); transform-origin: bottom;
+transition: transform 0.25s;
+}
+.module-card:hover { border-color: rgba(108,99,255,0.4); transform: translateX(4px); }
+.module-card:hover::before { transform: scaleY(1); }
+.module-card.unlocked::before { background: var(–accent2); transform: scaleY(1); }
+.module-card.completed::before { background: var(–accent); transform: scaleY(1); }
+.module-card.locked { opacity: 0.45; cursor: not-allowed; }
+.module-card.locked:hover { transform: none; }
+
+.module-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 12px; }
+.module-num {
+font-family: ‘Syne’, sans-serif; font-size: 11px; font-weight: 700;
+color: var(–muted); letter-spacing: 0.1em; text-transform: uppercase;
+}
+.module-status {
+font-size: 11px; padding: 4px 10px; border-radius: 100px;
+font-weight: 500;
+}
+.status-locked { background: rgba(107,107,138,0.15); color: var(–muted); }
+.status-available { background: rgba(0,212,170,0.12); color: var(–accent2); }
+.status-done { background: rgba(108,99,255,0.15); color: var(–accent); }
+
+.module-title {
+font-family: ‘Syne’, sans-serif; font-size: 18px; font-weight: 700;
+line-height: 1.3; margin-bottom: 10px;
+}
+.module-desc { font-size: 12px; color: var(–muted); line-height: 1.7; margin-bottom: 16px; }
+
+.module-topics { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.topic-tag {
+font-size: 10px; padding: 4px 10px;
+background: var(–surface2); border: 1px solid var(–border);
+border-radius: 100px; color: var(–muted);
+}
+
+.module-footer { display: flex; justify-content: space-between; align-items: center; }
+.module-time { font-size: 11px; color: var(–muted); }
+.module-cta {
+font-size: 11px; font-weight: 600; color: var(–accent2);
+text-transform: uppercase; letter-spacing: 0.08em;
+display: flex; align-items: center; gap: 6px;
+}
+.module-card.locked .module-cta { color: var(–muted); }
+
+/* LAB PANEL */
+#lab-panel {
+background: var(–surface); border: 1px solid var(–border);
+border-radius: 20px; overflow: hidden; margin-top: 0;
+display: none;
+}
+#lab-panel.visible { display: block; }
+
+.lab-header {
+background: var(–surface2); padding: 20px 28px;
+border-bottom: 1px solid var(–border);
+display: flex; justify-content: space-between; align-items: center;
+}
+.lab-title { font-family: ‘Syne’, sans-serif; font-size: 16px; font-weight: 700; }
+.lab-subtitle { font-size: 11px; color: var(–muted); margin-top: 2px; }
+
+.close-btn {
+background: none; border: 1px solid var(–border); color: var(–muted);
+padding: 6px 14px; border-radius: 8px; cursor: pointer; font-size: 12px;
+font-family: ‘DM Mono’, monospace; transition: all 0.2s;
+}
+.close-btn:hover { border-color: var(–accent3); color: var(–accent3); }
+
+.lab-body { padding: 24px 28px; }
+
+.lab-objectives {
+background: rgba(0,212,170,0.06); border: 1px solid rgba(0,212,170,0.15);
+border-radius: 12px; padding: 16px 20px; margin-bottom: 20px;
+}
+.lab-objectives h4 { font-size: 11px; color: var(–accent2); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 10px; }
+.lab-objectives ul { list-style: none; }
+.lab-objectives li { font-size: 12px; color: var(–muted); padding: 3px 0; padding-left: 16px; position: relative; }
+.lab-objectives li::before { content: ‘→’; position: absolute; left: 0; color: var(–accent2); }
+
+/* AI TUTOR CHAT */
+.chat-section { margin-top: 0; }
+.chat-label {
+font-size: 11px; color: var(–muted); text-transform: uppercase;
+letter-spacing: 0.08em; margin-bottom: 12px;
+display: flex; align-items: center; gap: 8px;
+}
+.chat-label::before {
+content: ‘AI TUTOR’;
+background: linear-gradient(135deg, var(–accent), var(–accent2));
+-webkit-background-clip: text; -webkit-text-fill-color: transparent;
+font-weight: 700;
+}
+
+#chat-box {
+background: var(–bg); border: 1px solid var(–border);
+border-radius: 12px; height: 320px; overflow-y: auto;
+padding: 16px; display: flex; flex-direction: column; gap: 12px;
+scroll-behavior: smooth;
+}
+#chat-box::-webkit-scrollbar { width: 4px; }
+#chat-box::-webkit-scrollbar-track { background: transparent; }
+#chat-box::-webkit-scrollbar-thumb { background: var(–border); border-radius: 2px; }
+
+.msg {
+max-width: 85%; padding: 12px 16px; border-radius: 12px;
+font-size: 12px; line-height: 1.7; animation: fadeIn 0.3s ease;
+}
+@keyframes fadeIn { from { opacity:0; transform: translateY(8px); } to { opacity:1; transform: none; } }
+
+.msg.user {
+background: rgba(108,99,255,0.15); border: 1px solid rgba(108,99,255,0.2);
+align-self: flex-end; color: var(–text);
+}
+.msg.ai {
+background: var(–surface2); border: 1px solid var(–border);
+align-self: flex-start; color: var(–text);
+}
+.msg.ai strong { color: var(–accent2); }
+.msg.ai code {
+background: rgba(0,0,0,0.4); padding: 1px 6px; border-radius: 4px;
+font-size: 11px; color: var(–gold);
+}
+
+.typing-indicator {
+align-self: flex-start;
+background: var(–surface2); border: 1px solid var(–border);
+padding: 12px 16px; border-radius: 12px;
+display: flex; gap: 5px; align-items: center;
+}
+.typing-indicator span {
+width: 6px; height: 6px; background: var(–muted); border-radius: 50%;
+animation: bounce 1.2s infinite;
+}
+.typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+.typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes bounce { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-6px)} }
+
+.chat-input-row {
+display: flex; gap: 10px; margin-top: 12px;
+}
+#chat-input {
+flex: 1; background: var(–bg); border: 1px solid var(–border);
+border-radius: 10px; padding: 12px 16px;
+color: var(–text); font-family: ‘DM Mono’, monospace; font-size: 12px;
+outline: none; transition: border-color 0.2s; resize: none; height: 44px;
+}
+#chat-input:focus { border-color: var(–accent); }
+#chat-input::placeholder { color: var(–muted); }
+
+#send-btn {
+background: linear-gradient(135deg, var(–accent), #9d50ff);
+border: none; border-radius: 10px; padding: 0 20px;
+color: white; cursor: pointer; font-family: ‘Syne’, sans-serif;
+font-weight: 700; font-size: 13px; transition: all 0.2s;
+}
+#send-btn:hover { opacity: 0.85; transform: scale(0.97); }
+#send-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+.quick-prompts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.quick-btn {
+font-size: 10px; padding: 6px 12px; border-radius: 100px;
+background: var(–surface2); border: 1px solid var(–border);
+color: var(–muted); cursor: pointer; transition: all 0.2s;
+font-family: ‘DM Mono’, monospace;
+}
+.quick-btn:hover { border-color: var(–accent); color: var(–accent); }
+
+/* MARK COMPLETE */
+.complete-btn {
+display: block; width: 100%; margin-top: 20px;
+background: none; border: 1px solid var(–accent2); color: var(–accent2);
+padding: 12px; border-radius: 10px; font-family: ‘Syne’, sans-serif;
+font-weight: 700; font-size: 13px; cursor: pointer; transition: all 0.2s;
+text-transform: uppercase; letter-spacing: 0.08em;
+}
+.complete-btn:hover { background: rgba(0,212,170,0.1); }
+
+/* RESOURCES TAB */
+.resource-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+.resource-card {
+background: var(–surface); border: 1px solid var(–border);
+border-radius: 14px; padding: 20px 22px; transition: all 0.2s;
+}
+.resource-card:hover { border-color: rgba(108,99,255,0.3); }
+.resource-type {
+font-size: 10px; color: var(–accent); text-transform: uppercase;
+letter-spacing: 0.1em; margin-bottom: 8px;
+}
+.resource-title { font-family: ‘Syne’, sans-serif; font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+.resource-desc { font-size: 11px; color: var(–muted); line-height: 1.6; margin-bottom: 14px; }
+.resource-link {
+display: inline-flex; align-items: center; gap: 6px;
+font-size: 11px; color: var(–accent2); text-decoration: none;
+font-weight: 500; transition: gap 0.2s;
+}
+.resource-link:hover { gap: 10px; }
+
+/* CERT */
+.cert-section { text-align: center; padding: 40px 0; }
+.cert-locked { color: var(–muted); font-size: 13px; line-height: 1.8; }
+.cert-card {
+background: linear-gradient(135deg, var(–surface2) 0%, rgba(108,99,255,0.1) 100%);
+border: 1px solid rgba(108,99,255,0.3);
+border-radius: 20px; padding: 40px; max-width: 560px; margin: 0 auto;
+}
+.cert-icon { font-size: 56px; margin-bottom: 16px; }
+.cert-card h2 { font-family: ‘Fraunces’, serif; font-size: 28px; color: var(–gold); margin-bottom: 8px; }
+.cert-card p { font-size: 13px; color: var(–muted); line-height: 1.7; }
+
+/* FOOTER */
+footer {
+margin-top: 60px; padding: 28px 0;
+border-top: 1px solid var(–border);
+text-align: center; font-size: 11px; color: var(–muted);
+}
+footer strong { color: var(–text); }
+
+/* Utility */
+.hidden { display: none !important; }
+
+@media (max-width: 640px) {
+.meta-row { gap: 16px; }
+.module-card { padding: 18px 20px; }
+.lab-body { padding: 18px 20px; }
+.resource-grid { grid-template-columns: 1fr; }
+}
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+  <!-- HEADER -->
+
+  <header>
+    <div class="badge">Free DIY Program</div>
+    <h1>Agentic <em>AI</em><br><span>Engineering</span> Program</h1>
+    <p class="subtitle">A self-paced curriculum modeled on CMU's Executive Agentic AI program. 7 modules, hands-on labs, and an AI tutor — zero cost, zero enrollment forms.</p>
+    <div class="meta-row">
+      <div class="meta-item"><span class="meta-icon">📅</span><span>Self-paced &nbsp;|&nbsp; <strong>~40 hours total</strong></span></div>
+      <div class="meta-item"><span class="meta-icon">🧠</span><span>Level: <strong>Intermediate → Advanced</strong></span></div>
+      <div class="meta-item"><span class="meta-icon">🔧</span><span>Stack: <strong>Python · LangGraph · AutoGen · Azure</strong></span></div>
+      <div class="meta-item"><span class="meta-icon">💰</span><span><strong>100% Free</strong> resources</span></div>
+      <div class="meta-item" style="margin-left:auto;">
+        <button onclick="document.getElementById('onboarding').style.display='flex'" style="background:none; border:1px solid #2a2a40; color:#6b6b8a; padding:6px 14px; border-radius:8px; cursor:pointer; font-size:12px; font-family:'DM Mono',monospace;">? How to use</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- PROGRESS -->
+
+  <div class="progress-section">
+    <div class="progress-header">
+      <span class="progress-label">Your Progress</span>
+      <span class="progress-pct" id="pct-label">0% Complete</span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+    </div>
+    <div class="module-dots" id="module-dots"></div>
+  </div>
+
+  <!-- TABS -->
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('curriculum')">Curriculum</button>
+    <button class="tab" onclick="switchTab('lab')">AI Tutor Lab</button>
+    <button class="tab" onclick="switchTab('resources')">Free Resources</button>
+    <button class="tab" onclick="switchTab('cert')">Certificate</button>
+  </div>
+
+  <!-- CURRICULUM TAB -->
+
+  <div class="tab-content active" id="tab-curriculum">
+    <div class="module-grid" id="module-grid"></div>
+  </div>
+
+  <!-- LAB TAB -->
+
+  <div class="tab-content" id="tab-lab">
+    <div id="lab-panel" class="visible">
+      <div class="lab-header">
+        <div>
+          <div class="lab-title" id="lab-title">AI Tutor — Ask Anything</div>
+          <div class="lab-subtitle" id="lab-subtitle">Powered by Claude · Acts as your personal CMU-level instructor</div>
+        </div>
+      </div>
+      <div class="lab-body">
+        <div class="lab-objectives" id="lab-objectives">
+          <h4>💡 What you can ask</h4>
+          <ul>
+            <li>Explain any concept from the curriculum</li>
+            <li>Walk me through a code example</li>
+            <li>Quiz me on this module's content</li>
+            <li>Give me a real-world banking use case</li>
+            <li>What's the difference between X and Y?</li>
+          </ul>
+        </div>
+        <div class="chat-section">
+          <div class="chat-label"></div>
+          <div id="chat-box">
+            <div class="msg ai">👋 Welcome to your <strong>Agentic AI program</strong>. I'm your AI instructor — modeled on CMU's curriculum. Pick a module from the Curriculum tab or ask me anything right now. Try: <em>"What's the difference between an AI agent and a chain?"</em></div>
+          </div>
+          <div class="quick-prompts" id="quick-prompts">
+            <button class="quick-btn" onclick="quickAsk('Explain agentic AI in 2 minutes')">Explain agentic AI</button>
+            <button class="quick-btn" onclick="quickAsk('What is ReAct reasoning loop?')">ReAct loop</button>
+            <button class="quick-btn" onclick="quickAsk('Give me a Python code example of a simple LangChain agent')">LangChain agent code</button>
+            <button class="quick-btn" onclick="quickAsk('Quiz me on memory types in AI agents')">Quiz me</button>
+            <button class="quick-btn" onclick="quickAsk('How does RAG differ from fine-tuning in an agent context?')">RAG vs fine-tuning</button>
+          </div>
+          <div class="chat-input-row">
+            <textarea id="chat-input" placeholder="Ask your AI tutor anything about the curriculum..." rows="1"
+              onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault();sendChat();}"></textarea>
+            <button id="send-btn" onclick="sendChat()">Ask →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESOURCES TAB -->
+
+  <div class="tab-content" id="tab-resources">
+    <div class="resource-grid" id="resource-grid"></div>
+  </div>
+
+  <!-- CERTIFICATE TAB -->
+
+  <div class="tab-content" id="tab-cert">
+    <div class="cert-section">
+      <div id="cert-locked-msg" class="cert-locked">
+        <p>Complete all 7 modules to unlock your program certificate.</p>
+        <p style="margin-top:8px; font-size:11px;">Progress: <span id="cert-progress">0 / 7</span> modules completed</p>
+      </div>
+      <div id="cert-card" class="cert-card hidden">
+        <div class="cert-icon">🏆</div>
+        <h2>Certificate of Completion</h2>
+        <p><strong id="cert-name" style="color:var(--text); font-size:18px; font-family:'Syne',sans-serif;">Agentic AI Engineering Program</strong></p>
+        <p style="margin-top:16px;">This certifies successful completion of all 7 modules covering Agentic AI foundations, architecture, multi-agent systems, RAG, safety, and deployment.</p>
+        <p style="margin-top:12px; color:var(--accent2);">Self-directed curriculum · Modeled on CMU Executive Education</p>
+        <button onclick="printCert()" style="margin-top:24px; background:linear-gradient(135deg,var(--accent),var(--accent2)); border:none; color:white; padding:12px 28px; border-radius:10px; font-family:'Syne',sans-serif; font-weight:700; cursor:pointer; font-size:13px;">Print / Save PDF</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ONBOARDING OVERLAY -->
+
+<div id="onboarding" style="display:none; position:fixed; inset:0; background:rgba(10,10,15,0.92); z-index:1000; align-items:center; justify-content:center; padding:20px;">
+  <div style="background:#12121a; border:1px solid #2a2a40; border-radius:24px; max-width:560px; width:100%; padding:40px 36px; position:relative;">
+    <div style="font-family:'Syne',sans-serif; font-size:22px; font-weight:800; margin-bottom:6px;">How this works <span style="font-size:20px;">👋</span></div>
+    <div style="font-size:12px; color:#6b6b8a; margin-bottom:28px;">3 simple steps. No login, no payment, no setup.</div>
+
+```
+<div style="display:flex; flex-direction:column; gap:16px; margin-bottom:32px;">
+  <div style="display:flex; gap:16px; align-items:flex-start;">
+    <div style="width:36px; height:36px; min-width:36px; background:rgba(108,99,255,0.15); border:1px solid rgba(108,99,255,0.3); border-radius:50%; display:flex; align-items:center; justify-content:center; font-family:'Syne',sans-serif; font-weight:800; color:#6c63ff; font-size:14px;">1</div>
+    <div>
+      <div style="font-family:'Syne',sans-serif; font-weight:700; font-size:14px; margin-bottom:4px;">Pick a module from the Curriculum tab</div>
+      <div style="font-size:12px; color:#6b6b8a; line-height:1.6;">There are 7 modules — start with Module 1. Each one unlocks after you complete the previous. Click the module card to open it.</div>
+    </div>
+  </div>
+
+  <div style="display:flex; gap:16px; align-items:flex-start;">
+    <div style="width:36px; height:36px; min-width:36px; background:rgba(0,212,170,0.1); border:1px solid rgba(0,212,170,0.25); border-radius:50%; display:flex; align-items:center; justify-content:center; font-family:'Syne',sans-serif; font-weight:800; color:#00d4aa; font-size:14px;">2</div>
+    <div>
+      <div style="font-family:'Syne',sans-serif; font-weight:700; font-size:14px; margin-bottom:4px;">Chat with your AI Tutor</div>
+      <div style="font-size:12px; color:#6b6b8a; line-height:1.6;">Clicking a module opens the <strong style="color:#e8e8f0;">AI Tutor tab</strong> pre-loaded for that topic. Type a question or tap a quick-prompt button. The tutor explains concepts, writes code, and quizzes you.</div>
+    </div>
+  </div>
+
+  <div style="display:flex; gap:16px; align-items:flex-start;">
+    <div style="width:36px; height:36px; min-width:36px; background:rgba(255,209,102,0.1); border:1px solid rgba(255,209,102,0.25); border-radius:50%; display:flex; align-items:center; justify-content:center; font-family:'Syne',sans-serif; font-weight:800; color:#ffd166; font-size:14px;">3</div>
+    <div>
+      <div style="font-family:'Syne',sans-serif; font-weight:700; font-size:14px; margin-bottom:4px;">Mark complete → unlock the next module</div>
+      <div style="font-size:12px; color:#6b6b8a; line-height:1.6;">When you're done with a module, hit <strong style="color:#e8e8f0;">"Mark Complete"</strong> at the bottom of the tutor chat. The next module unlocks. Finish all 7 → get your certificate.</div>
+    </div>
+  </div>
+</div>
+
+<div style="background:rgba(108,99,255,0.08); border:1px solid rgba(108,99,255,0.2); border-radius:12px; padding:14px 18px; margin-bottom:24px; font-size:12px; color:#6b6b8a; line-height:1.6;">
+  💡 <strong style="color:#e8e8f0;">Also check:</strong> the <strong style="color:#e8e8f0;">Free Resources tab</strong> for links to free courses (DeepLearning.AI, LangChain Academy, Microsoft Learn) that pair with each module.
+</div>
+
+<button onclick="closeOnboarding()" style="width:100%; background:linear-gradient(135deg,#6c63ff,#00d4aa); border:none; color:white; padding:14px; border-radius:12px; font-family:'Syne',sans-serif; font-weight:800; font-size:14px; cursor:pointer; letter-spacing:0.05em;">
+  Got it — Start Learning →
+</button>
+<div style="text-align:center; margin-top:12px;">
+  <span onclick="closeOnboarding()" style="font-size:11px; color:#6b6b8a; cursor:pointer; text-decoration:underline;">Show this again? Click "?" in the header</span>
+</div>
+```
+
+  </div>
+</div>
+
+<footer>
+  <div class="container">
+    <strong>Agentic AI Self-Learning Program</strong> · Free DIY version of CMU Executive Education curriculum ·
+    All resources are publicly available · No enrollment, no cost
+  </div>
+</footer>
+
+<script>
+// ─── DATA ────────────────────────────────────────────────────────────────────
+const MODULES = [
+  {
+    id: 1, title: "Foundations of Agentic AI & LLM Capabilities",
+    desc: "Understand what makes an AI 'agentic' — autonomy, reasoning, and tool use. Contrast with traditional ML and static LLM pipelines.",
+    topics: ["AI Agents vs Chains", "LLM Capabilities & Limits", "Prompting Strategies", "Token Economics", "Benchmarking LLMs"],
+    time: "~4 hrs", week: "Week 1",
+    systemPrompt: "You are an expert CMU-level instructor teaching Module 1: Foundations of Agentic AI. Cover: what makes AI 'agentic', LLM capabilities, prompting strategies, differences from traditional ML. Be concise, give code examples in Python when helpful, relate to enterprise banking when possible.",
+    prompts: ["What makes an AI system 'agentic'?", "Compare GPT-4 vs Claude for agent tasks", "Quiz me on LLM capabilities"]
+  },
+  {
+    id: 2, title: "Agent Architecture: Memory, Tools & Reasoning Loops",
+    desc: "Deep dive into how agents are structured: short/long-term memory, tool calling, and the ReAct reasoning loop that ties it all together.",
+    topics: ["ReAct Framework", "Working Memory vs Vector Store", "Tool Use & Function Calling", "Planning Loops", "Scratchpads"],
+    time: "~5 hrs", week: "Week 2",
+    systemPrompt: "You are an expert CMU-level instructor teaching Module 2: Agent Architecture. Cover: ReAct reasoning loops, memory types (short/long-term, episodic, semantic), tool/function calling in OpenAI and Anthropic APIs, planning strategies. Provide Python code examples using LangChain or raw API calls.",
+    prompts: ["Explain the ReAct loop with a diagram", "Code a simple tool-using agent", "Memory types comparison"]
+  },
+  {
+    id: 3, title: "Multi-Agent Systems & Orchestration",
+    desc: "Design and build networks of cooperating agents. Cover supervisor patterns, debate architectures, and handoff protocols.",
+    topics: ["Supervisor / Worker Pattern", "Agent Communication", "LangGraph Workflows", "AutoGen Multi-Agent", "Conflict Resolution"],
+    time: "~6 hrs", week: "Week 3",
+    systemPrompt: "You are an expert CMU-level instructor teaching Module 3: Multi-Agent Systems. Cover: supervisor/worker patterns, LangGraph state machines, AutoGen conversable agents, agent communication protocols, error handling in multi-agent pipelines. Give hands-on code examples.",
+    prompts: ["Build a supervisor-worker agent in LangGraph", "When to use AutoGen vs LangGraph?", "Agent handoff protocols"]
+  },
+  {
+    id: 4, title: "RAG, Knowledge & Agent Memory Architecture",
+    desc: "Connect agents to enterprise knowledge. Build robust RAG pipelines, vector databases, and hybrid search strategies for production.",
+    topics: ["RAG Architecture", "Vector DBs: Pinecone / Chroma / pgvector", "Hybrid Search (BM25 + Dense)", "Chunking Strategies", "Snowflake + RAG"],
+    time: "~6 hrs", week: "Week 4",
+    systemPrompt: "You are an expert CMU-level instructor teaching Module 4: RAG and Agent Memory. Cover: RAG pipeline architecture, vector databases (Pinecone, Chroma, pgvector), hybrid search, chunking strategies, re-ranking, integrating with Snowflake for enterprise data. Relate to banking and financial services where relevant.",
+    prompts: ["Build a RAG pipeline with LangChain", "Chunking strategies compared", "RAG vs fine-tuning for enterprise"]
+  },
+  {
+    id: 5, title: "Agentic Workflows & Enterprise Integration",
+    desc: "Design production-grade agentic workflows. Integrate with APIs, databases, RPA tools, and enterprise systems like Salesforce and core banking.",
+    topics: ["Workflow Design Patterns", "API Tool Integration", "Human-in-the-Loop", "Salesforce + AI Agents", "FIS / Core Banking Hooks"],
+    time: "~6 hrs", week: "Week 5",
+    systemPrompt: "You are an expert CMU-level instructor teaching Module 5: Agentic Workflows and Enterprise Integration. Cover: workflow patterns, API tool calling, human-in-the-loop checkpoints, connecting to enterprise systems (Salesforce, ServiceNow, core banking APIs), error handling and retries, observability with tools like Datadog/Splunk. Banking and fintech examples preferred.",
+    prompts: ["Design an agentic loan processing workflow", "Human-in-the-loop patterns", "Connect agent to Salesforce API"]
+  },
+  {
+    id: 6, title: "AI Safety, Guardrails & Governance",
+    desc: "Build safe, auditable, and compliant agentic systems. Covers prompt injection, output validation, OCC/Fed regulatory considerations, and AI governance frameworks.",
+    topics: ["Prompt Injection Defense", "Output Guardrails", "Constitutional AI", "OCC AI Risk Guidance", "Audit Trails"],
+    time: "~5 hrs", week: "Week 6",
+    systemPrompt: "You are an expert CMU-level instructor teaching Module 6: AI Safety, Guardrails and Governance. Cover: prompt injection attacks and defenses, output validation and filtering, Constitutional AI, OCC/Fed SR 11-7 AI guidance, building audit trails, responsible AI frameworks for regulated industries (banking). Be specific about compliance requirements.",
+    prompts: ["OCC guidance on AI model risk", "Prevent prompt injection in agents", "Build an audit trail for agent actions"]
+  },
+  {
+    id: 7, title: "Deployment, Scaling & Production Engineering",
+    desc: "Ship agents to production. Cover Azure-native deployment, latency optimization, cost management, monitoring, and MLOps for agentic systems.",
+    topics: ["Azure AI Foundry", "LLMOps Patterns", "Cost Optimization", "Observability & Tracing", "A/B Testing Agents"],
+    time: "~6 hrs", week: "Week 7",
+    systemPrompt: "You are an expert CMU-level instructor teaching Module 7: Production Deployment and Scaling. Cover: Azure AI Foundry deployment, LLMOps patterns, latency and cost optimization, distributed agent systems, monitoring with LangSmith/Datadog, A/B testing agent variants, incident response for AI systems. Focus on enterprise-grade, Azure-first architecture.",
+    prompts: ["Azure AI Foundry agent deployment", "LLMOps monitoring setup", "Cost optimization for GPT-4o at scale"]
+  }
+];
+
+const RESOURCES = [
+  { type: "Course", title: "LangChain Academy — Agent Fundamentals", desc: "Free official course covering LangChain, LangGraph, and agent patterns. Best starting point.", url: "https://academy.langchain.com" },
+  { type: "Course", title: "DeepLearning.AI — Multi AI Agent Systems", desc: "Andrew Ng's team. Covers CrewAI and multi-agent collaboration. ~2 hours.", url: "https://www.deeplearning.ai/short-courses/multi-ai-agent-systems-with-crewai/" },
+  { type: "Course", title: "DeepLearning.AI — AI Agents in LangGraph", desc: "Build agents from scratch in LangGraph. Hands-on Python notebooks.", url: "https://www.deeplearning.ai/short-courses/ai-agents-in-langgraph/" },
+  { type: "Docs", title: "Anthropic — Build with Claude Agents", desc: "Official Claude documentation on tool use, multi-turn, and agent patterns.", url: "https://docs.anthropic.com/en/docs/build-with-claude/tool-use" },
+  { type: "Paper", title: "ReAct: Synergizing Reasoning and Acting in LLMs", desc: "The foundational ReAct paper — the backbone of most agent architectures.", url: "https://arxiv.org/abs/2210.03629" },
+  { type: "GitHub", title: "AutoGen — Microsoft Multi-Agent Framework", desc: "Production-ready multi-agent framework with extensive examples and docs.", url: "https://github.com/microsoft/autogen" },
+  { type: "Course", title: "Microsoft Learn — Azure AI Foundry", desc: "Free official Azure path for deploying LLM apps and agents on Azure.", url: "https://learn.microsoft.com/en-us/azure/ai-foundry/" },
+  { type: "Paper", title: "Attention Is All You Need (Transformer)", desc: "Foundational architecture paper. Understand what's under the hood.", url: "https://arxiv.org/abs/1706.03762" },
+  { type: "Course", title: "DeepLearning.AI — Building & Evaluating RAG", desc: "RAG evaluation, chunking strategies, and production patterns.", url: "https://www.deeplearning.ai/short-courses/building-evaluating-advanced-rag/" },
+  { type: "GitHub", title: "Awesome LLM Agents (curated list)", desc: "Curated GitHub list of agent papers, tools, benchmarks, and frameworks.", url: "https://github.com/kaushikb11/awesome-llm-agents" },
+  { type: "Docs", title: "OCC AI Risk Management Guidance", desc: "Official OCC guidance on model risk management — critical for banking.", url: "https://www.occ.gov/topics/supervision-and-examination/model-risk/index-model-risk.html" },
+  { type: "Course", title: "Fast.ai — Practical Deep Learning", desc: "Free, code-first deep learning. Strong Python and neural net foundations.", url: "https://course.fast.ai" }
+];
+
+// ─── STATE ────────────────────────────────────────────────────────────────────
+let completed = JSON.parse(localStorage.getItem('aai_completed') || '[]');
+let activeModule = null;
+let chatHistory = [];
+let currentSystemPrompt = "You are an expert instructor for an Agentic AI program modeled on CMU's curriculum. Help the student learn about agentic AI, LLMs, agents, RAG, multi-agent systems, deployment, and enterprise integration. Be concise, practical, and give code examples when helpful. Relate to banking/fintech where relevant.";
+
+// ─── RENDER ────────────────────────────────────────────────────────────────────
+function renderModules() {
+  const grid = document.getElementById('module-grid');
+  const dots = document.getElementById('module-dots');
+  grid.innerHTML = '';
+  dots.innerHTML = '';
+
+  MODULES.forEach((m, i) => {
+    const isDone = completed.includes(m.id);
+    const isUnlocked = i === 0 || completed.includes(MODULES[i-1].id);
+    const isLocked = !isDone && !isUnlocked;
+
+    const card = document.createElement('div');
+    card.className = `module-card ${isDone ? 'completed' : isUnlocked ? 'unlocked' : 'locked'}`;
+    card.innerHTML = `
+      <div class="module-top">
+        <div class="module-num">${m.week} · Module ${m.id}</div>
+        <div class="module-status ${isDone ? 'status-done' : isUnlocked ? 'status-available' : 'status-locked'}">
+          ${isDone ? '✓ Completed' : isUnlocked ? 'Available' : '🔒 Locked'}
+        </div>
+      </div>
+      <div class="module-title">${m.title}</div>
+      <div class="module-desc">${m.desc}</div>
+      <div class="module-topics">${m.topics.map(t=>`<span class="topic-tag">${t}</span>`).join('')}</div>
+      <div class="module-footer">
+        <span class="module-time">⏱ ${m.time}</span>
+        <span class="module-cta">${isLocked ? '🔒 Complete previous' : isDone ? '↺ Review' : '→ Start Lab'}</span>
+      </div>
+    `;
+    if (!isLocked) {
+      card.onclick = () => openModule(m);
+    }
+    grid.appendChild(card);
+
+    const dot = document.createElement('div');
+    dot.className = `dot ${isDone ? 'done' : isUnlocked ? 'active' : ''}`;
+    dot.textContent = m.id;
+    dot.title = m.title;
+    if (!isLocked) dot.onclick = () => openModule(m);
+    dots.appendChild(dot);
+  });
+
+  updateProgress();
+}
+
+function renderResources() {
+  const grid = document.getElementById('resource-grid');
+  grid.innerHTML = RESOURCES.map(r => `
+    <div class="resource-card">
+      <div class="resource-type">${r.type}</div>
+      <div class="resource-title">${r.title}</div>
+      <div class="resource-desc">${r.desc}</div>
+      <a href="${r.url}" target="_blank" class="resource-link">Open resource →</a>
+    </div>
+  `).join('');
+}
+
+function updateProgress() {
+  const pct = Math.round((completed.length / MODULES.length) * 100);
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('pct-label').textContent = pct + '% Complete';
+  document.getElementById('cert-progress').textContent = completed.length + ' / 7';
+
+  if (completed.length === MODULES.length) {
+    document.getElementById('cert-locked-msg').classList.add('hidden');
+    document.getElementById('cert-card').classList.remove('hidden');
+  }
+}
+
+// ─── MODULE OPEN ───────────────────────────────────────────────────────────────
+function openModule(m) {
+  activeModule = m;
+  currentSystemPrompt = m.systemPrompt;
+  chatHistory = [];
+
+  document.getElementById('lab-title').textContent = `Module ${m.id}: ${m.title}`;
+  document.getElementById('lab-subtitle').textContent = `AI Tutor · ${m.week} · ${m.time}`;
+
+  const objDiv = document.getElementById('lab-objectives');
+  objDiv.innerHTML = `<h4>📋 Module ${m.id} — Key Topics</h4><ul>${m.topics.map(t=>`<li>${t}</li>`).join('')}</ul>`;
+
+  const qp = document.getElementById('quick-prompts');
+  qp.innerHTML = m.prompts.map(p => `<button class="quick-btn" onclick="quickAsk('${p.replace(/'/g,"&#39;")}')">${p}</button>`).join('');
+
+  const chatBox = document.getElementById('chat-box');
+  chatBox.innerHTML = `<div class="msg ai">📚 Module ${m.id} loaded: <strong>${m.title}</strong><br><br>Ask me anything from this module — concepts, code examples, quizzes, or real-world banking applications. What would you like to explore first?</div>`;
+
+  // Add complete button
+  const existing = document.getElementById('complete-btn-dynamic');
+  if (existing) existing.remove();
+  const btn = document.createElement('button');
+  btn.id = 'complete-btn-dynamic';
+  btn.className = 'complete-btn';
+  btn.textContent = completed.includes(m.id) ? '✓ Module Completed' : '✅ Mark Module as Complete';
+  btn.onclick = () => markComplete(m.id);
+  if (completed.includes(m.id)) {
+    btn.style.borderColor = 'var(--accent)';
+    btn.style.color = 'var(--accent)';
+  }
+  document.querySelector('.lab-body').appendChild(btn);
+
+  switchTab('lab');
+}
+
+function markComplete(id) {
+  if (!completed.includes(id)) {
+    completed.push(id);
+    localStorage.setItem('aai_completed', JSON.stringify(completed));
+  }
+  renderModules();
+  const btn = document.getElementById('complete-btn-dynamic');
+  if (btn) {
+    btn.textContent = '✓ Module Completed';
+    btn.style.borderColor = 'var(--accent)';
+    btn.style.color = 'var(--accent)';
+  }
+  addAiMessage(`🎉 Module ${id} marked complete! Great work. ${id < 7 ? `You've unlocked Module ${id+1}. Head back to the Curriculum tab to continue.` : "You've completed all 7 modules! Check the Certificate tab."}`);
+}
+
+// ─── TABS ──────────────────────────────────────────────────────────────────────
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach((t,i) => {
+    t.classList.toggle('active', ['curriculum','lab','resources','cert'][i] === name);
+  });
+  document.querySelectorAll('.tab-content').forEach(tc => tc.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+}
+
+// ─── CHAT ──────────────────────────────────────────────────────────────────────
+function quickAsk(q) {
+  document.getElementById('chat-input').value = q;
+  sendChat();
+}
+
+async function sendChat() {
+  const input = document.getElementById('chat-input');
+  const q = input.value.trim();
+  if (!q) return;
+  input.value = '';
+  input.style.height = '44px';
+
+  addUserMessage(q);
+  chatHistory.push({ role: 'user', content: q });
+
+  const btn = document.getElementById('send-btn');
+  btn.disabled = true;
+
+  const typing = showTyping();
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: currentSystemPrompt + "\n\nKeep responses focused and well-structured. Use markdown-style formatting where helpful. For code, use triple backtick style.",
+        messages: chatHistory
+      })
+    });
+
+    removeTyping(typing);
+
+    const data = await response.json();
+    const reply = data.content?.[0]?.text || "Sorry, I couldn't generate a response. Try again.";
+    chatHistory.push({ role: 'assistant', content: reply });
+    addAiMessage(reply);
+  } catch (e) {
+    removeTyping(typing);
+    addAiMessage("⚠️ Connection error. Check your internet and try again.");
+  }
+
+  btn.disabled = false;
+}
+
+function addUserMessage(text) {
+  const box = document.getElementById('chat-box');
+  const div = document.createElement('div');
+  div.className = 'msg user';
+  div.textContent = text;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+function addAiMessage(text) {
+  const box = document.getElementById('chat-box');
+  const div = document.createElement('div');
+  div.className = 'msg ai';
+  // Basic markdown-ish rendering
+  div.innerHTML = text
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\n/g, '<br>');
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+function showTyping() {
+  const box = document.getElementById('chat-box');
+  const div = document.createElement('div');
+  div.className = 'typing-indicator';
+  div.id = 'typing-' + Date.now();
+  div.innerHTML = '<span></span><span></span><span></span>';
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+  return div;
+}
+
+function removeTyping(el) { if (el && el.parentNode) el.parentNode.removeChild(el); }
+
+// ─── CERT ──────────────────────────────────────────────────────────────────────
+function printCert() { window.print(); }
+
+// ─── ONBOARDING ────────────────────────────────────────────────────────────────
+function showOnboarding() {
+  const seen = localStorage.getItem('aai_seen');
+  if (!seen) {
+    document.getElementById('onboarding').style.display = 'flex';
+  }
+}
+function closeOnboarding() {
+  localStorage.setItem('aai_seen', '1');
+  document.getElementById('onboarding').style.display = 'none';
+}
+
+// ─── INIT ──────────────────────────────────────────────────────────────────────
+renderModules();
+renderResources();
+showOnboarding();
+</script>
+
+</body>
+</html>
